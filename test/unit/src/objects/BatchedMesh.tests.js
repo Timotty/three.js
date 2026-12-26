@@ -2,12 +2,35 @@ import { BatchedMesh } from '../../../../src/objects/BatchedMesh.js';
 import { BoxGeometry } from '../../../../src/geometries/BoxGeometry.js';
 import { MeshBasicMaterial } from '../../../../src/materials/MeshBasicMaterial.js';
 import { PerspectiveCamera } from '../../../../src/cameras/PerspectiveCamera.js';
+import { Matrix4 } from '../../../../src/math/Matrix4.js';
+import { Color } from '../../../../src/math/Color.js';
 
 export default QUnit.module( 'Objects', () => {
 
 	QUnit.module( 'BatchedMesh', () => {
 
 		// PUBLIC
+
+		QUnit.test( 'clone keeps instance data independent', ( assert ) => {
+
+			const mesh = new BatchedMesh( 1, 24, 36, new MeshBasicMaterial() );
+			const id = mesh.addInstance( mesh.addGeometry( new BoxGeometry() ) );
+			const matrix = new Matrix4().makeTranslation( 1, 2, 3 );
+			const color = new Color( 0xff0000 );
+			mesh.setMatrixAt( id, matrix );
+			mesh.setColorAt( id, color );
+
+			const clone = mesh.clone();
+			assert.ok( clone.getMatrixAt( id, new Matrix4() ).equals( matrix ), 'copies the matrix' );
+			assert.ok( clone.getColorAt( id, new Color() ).equals( color ), 'copies the color' );
+
+			clone.setMatrixAt( id, new Matrix4() );
+			clone.setColorAt( id, new Color( 0x00ff00 ) );
+
+			assert.ok( mesh.getMatrixAt( id, new Matrix4() ).equals( matrix ), 'preserves the original matrix' );
+			assert.ok( mesh.getColorAt( id, new Color() ).equals( color ), 'preserves the original color' );
+
+		} );
 
 		QUnit.test( 'setInstanceCount', ( assert ) => {
 
